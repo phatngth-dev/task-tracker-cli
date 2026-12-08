@@ -56,9 +56,10 @@ package job also installs the packed tool and runs `task-cli --version` and
      `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`;
    - creates a GitHub release with generated notes, archives and
      `SHA256SUMS`.
-4. The `Package` workflow packs the CLI as a .NET tool and pushes it to GitHub
-   Packages. Set a `NUGET_API_KEY` repository secret to also publish to
-   NuGet.org; without it that step is skipped.
+4. The `Package` workflow packs the CLI as a .NET tool, pushes it to GitHub
+   Packages, then uses NuGet.org trusted publishing (OIDC) to push it to
+   NuGet.org. The `release` environment and the `package.yml` workflow must
+   match the trusted publishing policy created on nuget.org.
 
 Release and package workflows can also be started manually from the Actions tab.
 Both accept a version without the `v` prefix.

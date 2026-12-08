@@ -298,7 +298,7 @@ surfaced at the process boundary.
 | -------- | ------- | ------------ |
 | `CI` | Push or PR to `main`, `develop`, `release/**`, `hotfix/**`, `admin` | Format check, release build and tests on Ubuntu, Windows and macOS, then packs and smoke-tests the .NET tool |
 | `Release` | Tag `v*.*.*` or manual dispatch | Builds, tests, publishes self-contained single-file binaries for six runtime identifiers, generates `SHA256SUMS` and creates a GitHub release |
-| `Package` | Tag `v*.*.*` or manual dispatch | Packs and pushes `TaskTracker.Cli` to GitHub Packages, and to NuGet.org when `NUGET_API_KEY` is configured |
+| `Package` | Tag `v*.*.*` or manual dispatch | Packs and pushes `TaskTracker.Cli` to GitHub Packages and NuGet.org through OIDC trusted publishing |
 
 Create a release by pushing a semantic-version tag:
 

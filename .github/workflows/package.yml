@@ -15,6 +15,7 @@ on:
 permissions:
   contents: read
   packages: write
+  id-token: write
 
 concurrency:
   group: package-${{ github.ref }}
@@ -24,12 +25,12 @@ env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
-  NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
 
 jobs:
   pack:
     name: pack-and-push
     runs-on: ubuntu-latest
+    environment: release
     steps:
       - uses: actions/checkout@v4
 
@@ -96,12 +97,17 @@ jobs:
           --source github
           --skip-duplicate
 
+      - name: NuGet login (OIDC)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ngtphat.towa
+
       - name: Push to NuGet.org
-        if: ${{ env.NUGET_API_KEY != '' }}
         run: >-
           dotnet nuget push artifacts/packages/*.nupkg
           --source https://api.nuget.org/v3/index.json
-          --api-key "$NUGET_API_KEY"
+          --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}"
           --skip-duplicate
 
       - uses: actions/upload-artifact@v4
