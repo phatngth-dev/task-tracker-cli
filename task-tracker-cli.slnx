@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TaskTracker.Application/TaskTracker.Application.csproj" />
+    <Project Path="src/TaskTracker.Cli/TaskTracker.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TaskTracker.Unit.Tests/TaskTracker.Unit.Tests.csproj" />
+    <Project Path="tests/TaskTracker.Integration.Tests/TaskTracker.Integration.Tests.csproj" />
+    <Project Path="tests/TaskTracker.Cli.Tests/TaskTracker.Cli.Tests.csproj" />
+  </Folder>
+</Solution>
