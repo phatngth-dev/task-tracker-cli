@@ -1,0 +1,162 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, without the v prefix (for example 0.1.0)
+        required: true
+        default: 0.1.0
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Resolve version
+        id: release
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            tag="${GITHUB_REF_NAME}"
+          else
+            tag="v${{ inputs.version }}"
+          fi
+
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore
+        run: dotnet restore task-tracker-cli.slnx
+
+      - name: Build
+        run: >-
+          dotnet build task-tracker-cli.slnx
+          -c Release
+          --no-restore
+          -p:Version=${{ steps.release.outputs.version }}
+
+      - name: Test
+        run: >-
+          dotnet test task-tracker-cli.slnx
+          -c Release
+          --no-build
+          --no-restore
+
+  publish-binaries:
+    name: publish (${{ matrix.rid }})
+    runs-on: ubuntu-latest
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            archive: tar.gz
+          - rid: linux-arm64
+            archive: tar.gz
+          - rid: osx-x64
+            archive: tar.gz
+          - rid: osx-arm64
+            archive: tar.gz
+          - rid: win-x64
+            archive: zip
+          - rid: win-arm64
+            archive: zip
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Publish ${{ matrix.rid }}
+        run: >-
+          dotnet publish src/TaskTracker.Cli/TaskTracker.Cli.csproj
+          -c Release
+          -r ${{ matrix.rid }}
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=None
+          -p:DebugSymbols=false
+          -p:Version=${{ needs.verify.outputs.version }}
+          -o staging/${{ matrix.rid }}
+
+      - name: Archive ${{ matrix.rid }}
+        shell: bash
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          mkdir -p artifacts
+
+          if [ "${{ matrix.archive }}" = "zip" ]; then
+            (cd "staging/${{ matrix.rid }}" && zip -qr "$GITHUB_WORKSPACE/artifacts/task-cli-${VERSION}-${{ matrix.rid }}.zip" .)
+          else
+            tar -czf "artifacts/task-cli-${VERSION}-${{ matrix.rid }}.tar.gz" -C "staging/${{ matrix.rid }}" .
+          fi
+
+          ls -lh artifacts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: task-cli-${{ matrix.rid }}
+          path: artifacts/*
+          if-no-files-found: error
+
+  create-release:
+    name: create-release
+    runs-on: ubuntu-latest
+    needs:
+      - verify
+      - publish-binaries
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Generate checksums
+        shell: bash
+        run: |
+          cd artifacts
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.verify.outputs.tag }}
+        shell: bash
+        run: |
+          gh release create "${TAG}" artifacts/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${GITHUB_SHA}" \
+            --title "task-cli ${TAG}" \
+            --generate-notes
