@@ -16,7 +16,7 @@ public static class InfrastructureDependencyInjection
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
-        
+
         services.TryAddSingleton<ITaskItemRepository>(_ =>
             new JsonTaskItemRepository(
                 TaskTrackerStorage.GetDataFilePath(configuration)));

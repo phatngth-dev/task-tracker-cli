@@ -1,8 +1,8 @@
 using AwesomeAssertions;
 
 using TaskTracker.Application.Domain.Entities;
-using TaskTracker.Cli.Formatting;
 using TaskTracker.Application.Domain.Enums;
+using TaskTracker.Cli.Formatting;
 
 using Xunit;
 

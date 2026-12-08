@@ -1,6 +1,6 @@
-using ErrorOr;
-
 using System.Globalization;
+
+using ErrorOr;
 
 using TaskTracker.Application.Common.Constants;
 using TaskTracker.Application.Domain.Enums;
