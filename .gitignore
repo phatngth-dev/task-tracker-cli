@@ -488,3 +488,8 @@ $RECYCLE.BIN/
 
 # TaskTracker runtime data
 /tasks.json
+
+# TaskTracker build outputs
+/staging/
+/.tool/
+/tools-test/

@@ -1,0 +1,20 @@
+<Project>
+
+  <PropertyGroup>
+    <Version Condition="'$(Version)' == ''">0.1.0</Version>
+    <Authors>phatngth-dev</Authors>
+    <Company>phatngth-dev</Company>
+    <Copyright>Copyright (c) 2026 phatngth-dev</Copyright>
+    <RepositoryUrl>https://github.com/phatngth-dev/task-tracker-cli</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/phatngth-dev/task-tracker-cli</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>dotnet;csharp;cli;task-tracker;system-commandline;erroror;json;xunit;awesomeassertions;cross-platform</PackageTags>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+
+    <!-- Only the CLI is shipped as a NuGet package. -->
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+</Project>
