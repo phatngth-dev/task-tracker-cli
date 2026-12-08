@@ -1,5 +1,9 @@
 # Task Tracker CLI
 
+[![CI](https://github.com/phatngth-dev/task-tracker-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/phatngth-dev/task-tracker-cli/actions/workflows/ci.yml)
+[![Release](https://github.com/phatngth-dev/task-tracker-cli/actions/workflows/release.yml/badge.svg)](https://github.com/phatngth-dev/task-tracker-cli/actions/workflows/release.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A small command-line task tracker built with .NET 11,
 `System.CommandLine`, [`ErrorOr`](https://www.nuget.org/packages/ErrorOr) and
 Microsoft dependency injection. Tasks are persisted in a local JSON file.
@@ -19,6 +23,22 @@ Microsoft dependency injection. Tasks are persisted in a local JSON file.
 ## Requirements
 
 - [.NET 11 SDK](https://dotnet.microsoft.com/) or later.
+
+## Install
+
+Download a self-contained single-file binary for Linux, macOS or Windows from
+the [releases page](https://github.com/phatngth-dev/task-tracker-cli/releases).
+Extract the archive and run `task-cli`.
+
+The CLI is also packed as the `TaskTracker.Cli` .NET tool:
+
+```bash
+dotnet tool install --global TaskTracker.Cli
+task-cli --version
+```
+
+GitHub Packages is configured by the release pipeline. See
+[CONTRIBUTING.md](CONTRIBUTING.md#packages) for the package source setup.
 
 ## Build
 
@@ -271,6 +291,24 @@ tests/
 Slice handlers return `ErrorOr<T>` instead of throwing for expected failures.
 The CLI composes and renders those results, while unexpected failures are
 surfaced at the process boundary.
+
+## CI/CD
+
+| Workflow | Trigger | What it does |
+| -------- | ------- | ------------ |
+| `CI` | Push or PR to `main`, `develop`, `release/**`, `hotfix/**`, `admin` | Format check, release build and tests on Ubuntu, Windows and macOS, then packs and smoke-tests the .NET tool |
+| `Release` | Tag `v*.*.*` or manual dispatch | Builds, tests, publishes self-contained single-file binaries for six runtime identifiers, generates `SHA256SUMS` and creates a GitHub release |
+| `Package` | Tag `v*.*.*` or manual dispatch | Packs and pushes `TaskTracker.Cli` to GitHub Packages, and to NuGet.org when `NUGET_API_KEY` is configured |
+
+Create a release by pushing a semantic-version tag:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Branch and release conventions are documented in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
